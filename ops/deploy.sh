@@ -152,19 +152,29 @@ remove_foreign() {
   project="$(docker inspect -f '{{index .Config.Labels "com.docker.compose.project"}}' "$name" 2>/dev/null || true)"
   if [[ "$project" != "deepread" ]]; then
     echo "替换手工启动的容器 ${name}（数据库卷保留）"
-    docker rm -f "$name"
+    # 删不掉不该拖垮整次发布（容器可能刚好被别人/别的会话停掉了）
+    docker rm -f "$name" >/dev/null 2>&1 || true
   fi
 }
+
+echo "即将部署：$(git log --oneline -1 2>/dev/null || echo '（读不到 git 信息）')"
+
+# 代码没同步到位时，build 会命中缓存、几秒就完成，然后你会以为发布成功了。
+# 用新版本才有的文件做个标记，缺了就叫一声。
+for marker in lib/site.ts components/SiteFooter.tsx middleware.ts ops/setup-https.sh; do
+  if [[ ! -f "$marker" ]]; then
+    echo "警告: 缺少 ${marker}——代码可能没同步到最新，这次构建大概率还是旧代码。" >&2
+    echo "      先用 git log --oneline -1 确认 HEAD 是 7e2548a 或更新。" >&2
+    break
+  fi
+done
 
 docker compose build
 
 # 构建完成后再停旧容器，避免 Next 编译的那几分钟站点不可用。
 remove_foreign deepread
 remove_foreign deepread-nginx
-if docker inspect deepread-app >/dev/null 2>&1; then
-  echo "停掉旧容器 deepread-app（数据库卷保留）"
-  docker rm -f deepread-app
-fi
+remove_foreign deepread-app
 
 if ! docker compose up -d --no-build --remove-orphans; then
   docker compose logs --tail 80
