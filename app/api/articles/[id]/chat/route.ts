@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { askAboutArticle, type ChatMessage } from '@/lib/chat';
 import { findArticle } from '@/lib/store';
+import { LIVE_CHAT } from '@/lib/flags';
 import { consumeFor, logEvent, PER_ARTICLE_LIMIT, remainingFor } from '@/lib/usage';
 
 export const runtime = 'nodejs';
@@ -54,6 +55,19 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
       remaining: Math.max(0, PER_ARTICLE_LIMIT - used),
       cached: true,
     });
+  }
+
+  // 自由追问关闭时，只服务上面那段预生成答案；走到这里就是没命中，直接拒绝
+  if (!LIVE_CHAT) {
+    logEvent('chat_live_blocked', { articleId: id }, aid, `/article/${id}`);
+    return NextResponse.json(
+      {
+        ok: false,
+        code: 'disabled',
+        message: '自由追问暂未开放。先点文章下面的问题吧，答案已经准备好了。',
+      },
+      { status: 403 }
+    );
   }
 
   const result = await askAboutArticle({

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { listArticlesByEdition } from '@/lib/store';
+import AiLabel from '@/components/AiLabel';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,7 +41,12 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
                 {a.title}
               </a>
             </h2>
-            {a.summary && <p className="pick-summary">{a.summary}</p>}
+            {a.summary && (
+              <>
+                <p className="pick-summary">{a.summary}</p>
+                <AiLabel variant="summary" />
+              </>
+            )}
             <p className="pick-meta">
               {a.account && <span>{a.account}</span>}
               {a.wordCount > 0 && <span>{a.wordCount} 字</span>}
@@ -65,7 +71,6 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
         </section>
       )}
 
-      <div className="colophon">DEEPREAD</div>
     </main>
   );
 }

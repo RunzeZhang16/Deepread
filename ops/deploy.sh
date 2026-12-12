@@ -30,6 +30,14 @@ if [[ ! -f .env ]]; then
   exit 1
 fi
 
+# 邮件里的链接全靠 SITE_URL。写错只会默默生效，所以这里先叫一声。
+if ! grep -qE '^SITE_URL=' .env; then
+  echo "警告: .env 里没有 SITE_URL，邮件链接会退到默认域名 https://xdeepread.com" >&2
+elif grep -qE '^SITE_URL=https?://[0-9]' .env; then
+  echo "警告: SITE_URL 还指向 IP，订阅确认信和退订链接会发错。改成 https://xdeepread.com" >&2
+  echo "      证书就绪后直接跑：sudo bash ops/setup-https.sh（会自动改好）" >&2
+fi
+
 if [[ ! -f data/deepread.db && ! -f "${DATA_DIR:-}/deepread.db" ]]; then
   echo "提示: 当前目录没有 data/deepread.db。"
   echo "线上库如果在 /opt/deepread/data，请在这个目录运行，或 export DATA_DIR=/opt/deepread/data"
@@ -101,7 +109,32 @@ else
   git pull --ff-only
 fi
 
-mkdir -p ops/certs ops/certbot data
+mkdir -p ops/certs ops/certbot data ops/logs
+
+# 网络日志留存 6 个月：安装 logrotate 规则。
+# 失败不阻断发布，但会明确告诉运维手工处理。
+install_logrotate() {
+  [[ "$(uname -s)" == "Linux" ]] || return 0
+  if [[ "$(id -u)" -ne 0 ]]; then
+    echo "提示: 需 root 才能安装 /etc/logrotate.d/deepread（网络日志留存 6 个月）" >&2
+    return 0
+  fi
+  command -v logrotate >/dev/null 2>&1 || apt-get install -y logrotate >/dev/null 2>&1 || true
+  if ! command -v logrotate >/dev/null 2>&1; then
+    echo "警告: 没装上 logrotate，日志不会自动轮转和保留" >&2
+    return 0
+  fi
+  sed "s|__ROOT__|${ROOT}|g" ops/logrotate.conf > /etc/logrotate.d/deepread
+  chmod 644 /etc/logrotate.d/deepread
+  # -d 是 dry run，只校验配置语法，不实际轮转
+  if logrotate -d /etc/logrotate.d/deepread >/dev/null 2>&1; then
+    echo "日志轮转已安装: /etc/logrotate.d/deepread（${ROOT}/ops/logs，保留 186 天）"
+  else
+    echo "警告: /etc/logrotate.d/deepread 校验失败，请手工检查" >&2
+  fi
+}
+
+install_logrotate
 if [[ -f ops/certs/fullchain.pem && -f ops/certs/privkey.pem ]]; then
   cp ops/nginx.https.conf ops/nginx.active.conf
   echo "检测到证书，启用 HTTPS"
@@ -138,6 +171,14 @@ if ! docker compose up -d --no-build --remove-orphans; then
   exit 1
 fi
 docker compose ps
+
+# nginx 配置写错时容器会反复重启，站点悄无声息地挂掉。这里主动查一次。
+sleep 4
+if [[ "$(docker inspect -f '{{.State.Running}}' deepread-nginx 2>/dev/null || true)" != "true" ]]; then
+  echo "nginx 没起来——大概率是 ops/nginx.active.conf 写错了。最近日志：" >&2
+  docker compose logs --tail 60 nginx >&2
+  exit 1
+fi
 
 cat <<EOF
 

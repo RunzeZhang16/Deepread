@@ -7,6 +7,7 @@ import ChatPanel from '@/components/ChatPanel';
 import { track } from '@/lib/track';
 import { getRead, getSaved, markRead, toggleSaved } from '@/lib/local';
 import SubscribeForm from '@/components/SubscribeForm';
+import AiLabel from '@/components/AiLabel';
 
 type Hint = { kind: 'ok' | 'err' | 'info'; text: string } | null;
 type Ask = { article: Article; question: string } | null;
@@ -21,6 +22,7 @@ export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
   const [readonly, setReadonly] = useState(false);
+  const [liveChat, setLiveChat] = useState(false);
   const [url, setUrl] = useState('');
   const [adding, setAdding] = useState(false);
   const [titleOnly, setTitleOnly] = useState(false);
@@ -38,6 +40,7 @@ export default function Home() {
       const data = await res.json();
       setArticles(data.articles ?? []);
       setReadonly(Boolean(data.readonly));
+      setLiveChat(Boolean(data.liveChat));
     } finally {
       setLoading(false);
     }
@@ -213,7 +216,12 @@ export default function Home() {
                     </button>
                   </div>
 
-                  {a.summary && <p className="pick-summary">{a.summary}</p>}
+                  {a.summary && (
+                    <>
+                      <p className="pick-summary">{a.summary}</p>
+                      <AiLabel variant="summary" />
+                    </>
+                  )}
 
                   {a.questions && a.questions.length > 0 ? (
                     <div className="pick-qs">
@@ -274,6 +282,7 @@ export default function Home() {
                       article={a}
                       initialQuestion={chat.question}
                       onClose={() => setChat(null)}
+                      liveChat={liveChat}
                     />
                   )}
                 </article>
@@ -315,7 +324,6 @@ export default function Home() {
           </>
         )}
 
-        <footer className="colophon">Deepread · 每天读点好的</footer>
       </main>
     </div>
   );

@@ -84,7 +84,6 @@ export default function SavedPage() {
         ))}
       </ul>
 
-      <div className="colophon">DEEPREAD</div>
     </main>
   );
 }

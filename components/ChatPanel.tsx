@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Article } from '@/lib/store';
 import { track } from '@/lib/track';
+import AiLabel from '@/components/AiLabel';
 
 interface Msg {
   role: 'user' | 'assistant';
@@ -33,10 +34,13 @@ export default function ChatPanel({
   article,
   initialQuestion,
   onClose,
+  liveChat = false,
 }: {
   article: Article;
   initialQuestion: string;
   onClose: () => void;
+  /** 自由追问是否开放。关闭时只展示预生成的问答题。 */
+  liveChat?: boolean;
 }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -121,12 +125,13 @@ export default function ChatPanel({
         {messages.map((m, i) => (
           <div className={`bubble ${m.role}`} key={i}>
             {m.content}
+            {m.role === 'assistant' && <AiLabel variant="chat" />}
           </div>
         ))}
 
         {busy && <div className="bubble assistant thinking">思考中…</div>}
 
-        {nextQuestion && !busy && !blocked && (
+        {liveChat && nextQuestion && !busy && !blocked && (
           <button
             className="next-q"
             onClick={() => {
@@ -142,28 +147,35 @@ export default function ChatPanel({
         {error && <div className={`chat-error ${blocked ? 'blocked' : ''}`}>{error}</div>}
       </div>
 
-      <form
-        className="chat-input"
-        onSubmit={(e) => {
-          e.preventDefault();
-          send(input);
-        }}
-      >
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder={blocked ? '今天的次数用完了，明天再来' : '继续追问…'}
-          disabled={busy || blocked}
-        />
-        <button type="submit" disabled={busy || blocked || !input.trim()}>
-          问
-        </button>
-      </form>
+      {liveChat ? (
+        <form
+          className="chat-input"
+          onSubmit={(e) => {
+            e.preventDefault();
+            send(input);
+          }}
+        >
+          <input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder={blocked ? '今天的次数用完了，明天再来' : '继续追问…'}
+            disabled={busy || blocked}
+          />
+          <button type="submit" disabled={busy || blocked || !input.trim()}>
+            问
+          </button>
+        </form>
+      ) : (
+        <p className="chat-locked">
+          自由追问暂未开放。点文章下面的问题，答案都准备好了。
+        </p>
+      )}
 
       <div className="chat-foot">
         回答只基于这篇文章，可能不完整。
-        {remaining !== null && !blocked && ` · 今天还可以问 ${remaining} 轮`}
-        {blocked && ' · 更多轮次开发中，敬请期待'}
+        {liveChat && remaining !== null && !blocked && ` · 今天还可以问 ${remaining} 轮`}
+        {liveChat && blocked && ' · 更多轮次开发中，敬请期待'}
+        {!liveChat && ' · 摘要与问答均由 AI 生成，仅供参考'}
       </div>
     </aside>
   );

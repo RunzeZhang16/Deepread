@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { addArticle, listArticles } from '@/lib/store';
-import { READONLY } from '@/lib/flags';
+import { LIVE_CHAT, READONLY } from '@/lib/flags';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  return NextResponse.json({ articles: listArticles(), readonly: READONLY });
+  return NextResponse.json({ articles: listArticles(), readonly: READONLY, liveChat: LIVE_CHAT });
 }
 
 export async function POST(req: Request) {

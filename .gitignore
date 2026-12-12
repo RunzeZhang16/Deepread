@@ -34,6 +34,7 @@ data/backups/
 
 # 部署时在服务器上生成，以及证书私钥
 ops/nginx.active.conf
+ops/logs/
 ops/certs/*
 !ops/certs/.gitkeep
 ops/certbot/*

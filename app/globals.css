@@ -526,6 +526,17 @@ a { color: inherit; }
   line-height: 1.55;
 }
 
+/* 自由追问关闭时，替代输入框的提示条 */
+.chat-locked {
+  margin: 0;
+  padding: 11px 13px;
+  border-top: 1px solid var(--line);
+  background: var(--paper-deep);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 /* ---------- 空状态 ---------- */
 .empty {
   font-size: 13.5px;
@@ -883,3 +894,159 @@ a { color: inherit; }
 .pick.cover h2 { font-size: 23px; line-height: 1.45; margin-bottom: 16px; }
 .pick.cover .pick-summary { color: var(--ink-2); font-size: 15px; }
 .pick.cover h2::before { display: none; }
+
+/* ---------- 页脚（备案号必须在这里） ---------- */
+.site-footer {
+  max-width: 744px;
+  margin: 0 auto;
+  padding: 0 22px 44px;
+  text-align: center;
+}
+
+.site-footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--muted);
+}
+.site-footer-nav a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+.site-footer-nav a:hover { color: var(--accent); }
+
+.site-footer-copy,
+.site-footer-filing {
+  margin: 10px 0 0;
+  font-size: 11px;
+  line-height: 1.9;
+  color: var(--faint);
+  letter-spacing: 0.04em;
+}
+.site-footer-filing { margin-top: 6px; }
+.site-footer-filing a { color: var(--faint); text-decoration: none; }
+.site-footer-filing a:hover { color: var(--accent); }
+
+.dot {
+  display: inline-block;
+  margin: 0 6px;
+  color: #d8d0c2;
+  font-size: 10px;
+}
+.site-footer-nav .dot { margin: 0; }
+
+/* ---------- AI 生成标识 ---------- */
+.ai-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px 2px 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper-deep);
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  white-space: normal;
+  vertical-align: middle;
+}
+.ai-label-mark {
+  display: inline-block;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+}
+.ai-label-summary { margin: -6px 0 16px; }
+.ai-label-chat { display: flex; width: fit-content; margin: 8px 0 0; }
+.ai-label-text { white-space: nowrap; }
+
+/* ---------- 长文档（隐私 / 协议 / 举报） ---------- */
+.doc-page { max-width: 744px; padding: 0 22px; }
+
+.doc {
+  padding: 46px 0 24px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--ink-2);
+}
+.doc-kicker {
+  margin: 0 0 10px;
+  font-size: 10.5px;
+  letter-spacing: 0.22em;
+  color: var(--accent);
+}
+.doc h1 {
+  margin: 0 0 10px;
+  font-family: Georgia, 'Songti SC', 'STSong', 'Noto Serif CJK SC', 'Times New Roman', serif;
+  font-size: 27px;
+  font-weight: 600;
+  line-height: 1.42;
+  letter-spacing: -0.2px;
+  color: var(--ink);
+}
+.doc-meta {
+  margin: 0 0 30px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--faint);
+  letter-spacing: 0.03em;
+}
+.doc h2 {
+  margin: 38px 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.doc h3 {
+  margin: 24px 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.doc p { margin: 0 0 14px; }
+.doc ul { margin: 0 0 16px; padding-left: 20px; }
+.doc li { margin: 0 0 8px; }
+.doc strong { color: var(--ink); font-weight: 600; }
+.doc a {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent-soft);
+}
+.doc a:hover { border-bottom-color: var(--accent); }
+
+.doc-table { margin: 0 0 18px; overflow-x: auto; }
+.doc table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.doc th,
+.doc td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.doc th { font-weight: 600; color: var(--ink); background: var(--paper-deep); }
+
+.doc-filing {
+  margin-top: 34px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  color: var(--faint);
+}
+.doc-filing a { color: var(--faint); border-bottom: 0; }
+
+@media (max-width: 640px) {
+  .site-footer { padding: 0 18px 36px; }
+  .doc-page { padding: 0 18px; }
+  .doc { padding-top: 30px; }
+  .doc h1 { font-size: 23px; }
+  .ai-label-text { white-space: normal; }
+}

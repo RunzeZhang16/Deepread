@@ -52,7 +52,6 @@ export default async function ArchivePage() {
           下一期发布后，这一期就会出现在这里。
         </p>
       )}
-      <div className="colophon">DEEPREAD</div>
     </main>
   );
 }
