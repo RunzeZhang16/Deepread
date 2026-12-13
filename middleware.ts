@@ -87,12 +87,28 @@ export function middleware(req: NextRequest) {
     }
   }
 
+  // 只有顶层文档导航才回 401——浏览器会据此弹登录框。
+  // 预取、RSC 请求、接口调用一律回 403，不带 WWW-Authenticate，
+  // 否则访客随便打开一页都可能被弹登录窗（Next 会预取 /recall）。
+  const accept = req.headers.get('accept') ?? '';
+  const isDocumentNav =
+    accept.includes('text/html') &&
+    !req.headers.get('next-router-prefetch') &&
+    !req.headers.get('rsc');
+
+  if (isDocumentNav) {
+    return new NextResponse('需要登录', {
+      status: 401,
+      headers: {
+        'WWW-Authenticate': 'Basic realm="Deepread", charset="UTF-8"',
+        'Cache-Control': 'no-store',
+      },
+    });
+  }
+
   return new NextResponse('需要登录', {
-    status: 401,
-    headers: {
-      'WWW-Authenticate': 'Basic realm="Deepread", charset="UTF-8"',
-      'Cache-Control': 'no-store',
-    },
+    status: 403,
+    headers: { 'Cache-Control': 'no-store' },
   });
 }
 

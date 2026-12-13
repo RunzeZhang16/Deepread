@@ -21,7 +21,9 @@ function today() {
 export default function Home() {
   const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
-  const [readonly, setReadonly] = useState(false);
+  // 初始值必须是 true：否则首屏会把「召回池 / 添加文章」渲染给所有人，
+  // Next 又会预取 /recall，服务器回 401，浏览器就弹登录框了。
+  const [readonly, setReadonly] = useState(true);
   const [liveChat, setLiveChat] = useState(false);
   const [url, setUrl] = useState('');
   const [adding, setAdding] = useState(false);
@@ -149,7 +151,7 @@ export default function Home() {
             <button className="ghost" onClick={() => setShowAdd((v) => !v)}>
               {showAdd ? '收起' : '＋ 添加文章'}
             </button>
-            <Link href="/recall" className="ghost">
+            <Link href="/recall" className="ghost" prefetch={false}>
               召回池
             </Link>
           </div>
