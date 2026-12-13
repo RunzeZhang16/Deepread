@@ -22,7 +22,19 @@ if (!HOST || !USER || !PASS || !TO) {
 
 const base = process.env.LOCAL_BASE || 'http://127.0.0.1:3000';
 
-const res = await fetch(`${base}/api/wechat`, { cache: 'no-store' });
+// /api/wechat 走后台 Basic 认证，用同一组 ADMIN_USER / ADMIN_PASS 调用
+const ADMIN_USER = process.env.ADMIN_USER ?? '';
+const ADMIN_PASS = process.env.ADMIN_PASS ?? '';
+const authHeader =
+  ADMIN_USER && ADMIN_PASS
+    ? { authorization: `Basic ${Buffer.from(`${ADMIN_USER}:${ADMIN_PASS}`).toString('base64')}` }
+    : {};
+
+const res = await fetch(`${base}/api/wechat`, { cache: 'no-store', headers: authHeader });
+if (!res.ok) {
+  console.error(`生成公众号稿失败：HTTP ${res.status} ${(await res.text()).slice(0, 160)}`);
+  process.exit(1);
+}
 const data = await res.json();
 if (!data.ok) {
   console.error('生成公众号稿失败：', data.message);
