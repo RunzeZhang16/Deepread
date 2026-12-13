@@ -59,8 +59,17 @@ function titleKey(t) {
     .toLowerCase();
 }
 
-function blocked(title) {
-  return titleBlocklist.some((w) => title.includes(w));
+function blocked(title, words = titleBlocklist) {
+  return words.some((w) => title.includes(w));
+}
+
+/** 源级黑名单：在全局词表上追加这个源自己的词 */
+function blockedFor(feed, title) {
+  const extra = String(feed.block_words ?? '')
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  return blocked(title, extra.length ? [...titleBlocklist, ...extra] : titleBlocklist);
 }
 
 async function fetchFeed(feed) {
@@ -115,10 +124,10 @@ async function fetchList(feed) {
 }
 
 async function main() {
-  const registry = { feeds: db.prepare('SELECT id, name, url, category, weight, enabled, type, brief_only FROM sources').all() };
+  const registry = { feeds: db.prepare('SELECT id, name, url, category, weight, enabled, type, block_words FROM sources').all() };
   const active = [];
   for (const raw of registry.feeds ?? []) {
-    const f = { ...raw, briefOnly: !!raw.brief_only, enabled: !!raw.enabled };
+    const f = { ...raw, enabled: !!raw.enabled };
     if (!f.enabled) continue;
     const why = isBlockedSource(f);
     if (why) {
@@ -159,7 +168,7 @@ async function main() {
     // 按源权重排，保证重复条目归到权重高的源
     const feed = r.feed;
     for (const it of r.items) {
-      if (blocked(it.title) || isNonArticleUrl(it.url)) {
+      if (blockedFor(feed, it.title) || isNonArticleUrl(it.url)) {
         droppedBlocked++;
         continue;
       }

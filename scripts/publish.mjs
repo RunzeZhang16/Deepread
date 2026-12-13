@@ -42,8 +42,7 @@ async function readKey() {
 async function stat() {
   const d = JSON.parse(await fs.readFile(path.join(ROOT, 'data/articles.json'), 'utf8'));
   const arts = d.articles ?? [];
-  const full = arts.filter((a) => !a.titleOnly).length;
-  return { total: arts.length, full, briefs: arts.length - full };
+  return { total: arts.length };
 }
 
 function fingerprint(articles) {
@@ -75,7 +74,7 @@ async function waitLive(expected, timeoutMs = 15 * 60 * 1000) {
 async function main() {
   const key = await readKey();
   const s = await stat();
-  console.log(`\n准备发布：正文 ${s.full} 篇 · 速览 ${s.briefs} 条\n`);
+  console.log(`\n准备发布：共 ${s.total} 篇\n`);
 
   console.log('① 构建…');
   await run('npx', ['next', 'build']);

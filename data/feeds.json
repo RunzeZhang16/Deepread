@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-08T08:22:59.489Z",
+  "updatedAt": "2026-12-13T05:05:00.000Z",
   "feeds": [
     {
       "id": "5590904e33",
@@ -141,11 +141,10 @@
       "id": "5347efd751",
       "name": "界面新闻",
       "category": "经济",
-      "url": "https://www.jiemian.com/",
-      "weight": 55,
+      "url": "https://www.jiemian.com/lists/2.html",
+      "weight": 60,
       "enabled": true,
-      "type": "html",
-      "briefOnly": true
+      "type": "html"
     },
     {
       "id": "71c411a858",
@@ -2639,6 +2638,70 @@
       "weight": 55,
       "enabled": true,
       "type": "rss"
+    },
+    {
+      "id": "266b943ee3",
+      "name": "爱思想·历史学",
+      "category": "历史",
+      "url": "https://www.aisixiang.com/academic/lishixue.html",
+      "weight": 65,
+      "enabled": true,
+      "type": "html"
+    },
+    {
+      "id": "8f1bea90ba",
+      "name": "中国社会科学网·历史学",
+      "category": "历史",
+      "url": "https://www.cssn.cn/lsx/",
+      "weight": 60,
+      "enabled": true,
+      "type": "html"
+    },
+    {
+      "id": "caa6b726d6",
+      "name": "中国国家地理",
+      "category": "地理",
+      "url": "https://www.dili360.com/",
+      "weight": 60,
+      "enabled": true,
+      "type": "html",
+      "blockWords": "营销|案例|喜获|大奖|推介|发布会|指南|活动"
+    },
+    {
+      "id": "58f23c6fdf",
+      "name": "第一财经",
+      "category": "经济",
+      "url": "https://www.yicai.com/",
+      "weight": 65,
+      "enabled": true,
+      "type": "html"
+    },
+    {
+      "id": "68b7f7a18f",
+      "name": "每日经济新闻",
+      "category": "经济",
+      "url": "https://www.nbd.com.cn/",
+      "weight": 60,
+      "enabled": true,
+      "type": "html"
+    },
+    {
+      "id": "599698ec9e",
+      "name": "财联社",
+      "category": "经济",
+      "url": "https://www.cls.cn/",
+      "weight": 60,
+      "enabled": true,
+      "type": "html"
+    },
+    {
+      "id": "0a08510263",
+      "name": "中国新闻周刊",
+      "category": "社会",
+      "url": "https://www.inewsweek.cn/",
+      "weight": 60,
+      "enabled": true,
+      "type": "html"
     }
   ]
 }

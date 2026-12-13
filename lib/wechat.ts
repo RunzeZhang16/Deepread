@@ -225,11 +225,7 @@ export async function buildWechatArticle(): Promise<{ title: string; html: strin
   // 用内容所在的那一期做日期（跨零点时也不会错位）
   const day = allDay() ?? todayEdition();
   const all = listArticles();
-  let picks = all
-    .filter((a) => !a.titleOnly && a.status !== 'meta_only')
-    .sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.id.localeCompare(b.id));
-  const briefs = all.filter((a) => a.titleOnly || a.status === 'meta_only');
-
+  let picks = all.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || a.id.localeCompare(b.id));
   // 出刊时已经生成过主题就用它，保证网页/公众号/邮件顺序一致
   const stored = readThemePlan(getDb(), day) as { title: string; theme: string; order: string[] } | null;
   let plan: { title: string; theme: string; order: string[] };

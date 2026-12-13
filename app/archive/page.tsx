@@ -10,7 +10,7 @@ function fmt(date: string) {
 }
 
 export default async function ArchivePage() {
-  const editions = listEditions().filter((e) => e.picks > 0);
+  const editions = listEditions().filter((e) => e.count > 0);
 
   return (
     <main className="wrap">
@@ -37,7 +37,7 @@ export default async function ArchivePage() {
               <Link href={`/archive/${e.edition}`}>
                 <span className="arc-date">{f.main}</span>
                 <span className="arc-meta">
-                  {f.sub} · 正文 {e.picks} 篇{e.count > e.picks ? ` · 速览 ${e.count - e.picks} 条` : ''}
+                  {f.sub} · 正文 {e.count} 篇
                 </span>
               </Link>
             </li>

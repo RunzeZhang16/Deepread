@@ -251,43 +251,6 @@ a { color: inherit; }
   letter-spacing: 0.05em;
 }
 
-/* ---------- 速览 ---------- */
-.briefs { margin-top: 44px; }
-.briefs h2::before {
-  content: '';
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  margin-right: 9px;
-  background: var(--accent);
-  transform: translateY(-1px) rotate(45deg);
-  opacity: 0.8;
-}
-.briefs h2 {
-  font-size: 11.5px;
-  font-weight: 600;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  margin: 0 0 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--line);
-}
-.briefs ul { list-style: none; margin: 0; padding: 0; }
-.briefs li {
-  display: flex;
-  gap: 14px;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: 10px 0;
-  border-bottom: 1px solid #f0ebe2;
-  font-size: 13.5px;
-  line-height: 1.6;
-}
-.briefs li:last-child { border-bottom: 0; }
-.briefs li a { color: var(--ink-2); text-decoration: none; transition: color 0.15s; }
-.briefs li a:hover { color: var(--accent); }
-.briefs li span { font-size: 11px; color: var(--faint); flex: none; letter-spacing: 0.04em; }
 
 .colophon {
   margin: 56px 0 28px;
@@ -342,16 +305,6 @@ a { color: inherit; }
 }
 .paste button:disabled { opacity: 0.4; cursor: default; }
 
-.title-only-opt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  color: var(--muted);
-  margin: 10px 0 0;
-  cursor: pointer;
-}
-.title-only-opt input { accent-color: var(--accent); }
 
 /* ---------- 确认条 ---------- */
 .ask-confirm {

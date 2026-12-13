@@ -17,7 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   let editions: MetadataRoute.Sitemap = [];
   try {
     editions = listEditions()
-      .filter((e) => e.picks > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.edition))
+      .filter((e) => e.count > 0 && /^\d{4}-\d{2}-\d{2}$/.test(e.edition))
       .map((e) => ({
         url: `${SITE.url}/archive/${e.edition}`,
         lastModified: new Date(`${e.edition}T19:00:00+08:00`),

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Article } from '@/lib/store';
 import ChatPanel from '@/components/ChatPanel';
@@ -27,7 +27,6 @@ export default function Home() {
   const [liveChat, setLiveChat] = useState(false);
   const [url, setUrl] = useState('');
   const [adding, setAdding] = useState(false);
-  const [titleOnly, setTitleOnly] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [enriching, setEnriching] = useState<Record<string, boolean>>({});
   const [hint, setHint] = useState<Hint>(null);
@@ -66,26 +65,19 @@ export default function Home() {
     setReadIds(Object.keys(getRead()));
   }
 
-  const { picks, briefs } = useMemo(() => {
-    // 保持接口返回的顺序（服务端已按主题贴合度排好），这里再排序就会和前面对不上
-    const full = articles.filter((a) => !a.titleOnly && a.status !== 'meta_only');
-    const short = articles
-      .filter((a) => a.titleOnly || a.status === 'meta_only')
-      .sort((a: Article, b: Article) => (b.score ?? 0) - (a.score ?? 0));
-    return { picks: full, briefs: short };
-  }, [articles]);
+  const picks = articles;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const value = url.trim();
     if (!value || adding) return;
     setAdding(true);
-    setHint({ kind: 'info', text: titleOnly ? '只抓标题和字数…' : '抓正文、写摘要、出三个问题…' });
+    setHint({ kind: 'info', text: '抓正文、写摘要、出三个问题…' });
     try {
       const res = await fetch('/api/articles', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: value, titleOnly }),
+        body: JSON.stringify({ url: value }),
       });
       const data = await res.json();
       if (!res.ok || !data.ok || data.reason === 'duplicate') {
@@ -171,10 +163,6 @@ export default function Home() {
                 {adding ? '处理中…' : '添加'}
               </button>
             </form>
-            <label className="title-only-opt">
-              <input type="checkbox" checked={titleOnly} onChange={(e) => setTitleOnly(e.target.checked)} />
-              只收标题（不生成摘要和问题）
-            </label>
           </>
         )}
 
@@ -295,28 +283,8 @@ export default function Home() {
               <SubscribeForm variant="card" source="after_list" />
             </div>
 
-            {briefs.length > 0 && (
-              <section className="briefs">
-                <h2>今日速览</h2>
-                <ul>
-                  {briefs.map((b) => (
-                    <li key={b.id}>
-                      <a
-                        href={b.url}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        onClick={() => track('brief_click', { id: b.id, source: b.account ?? '' })}
-                      >
-                        {b.title}
-                      </a>
-                      {b.account && <span>{b.account}</span>}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
 
-            {picks.length === 0 && briefs.length === 0 && (
+            {picks.length === 0 && (
               <p className="empty">
                 今天还没有内容。
                 <br />

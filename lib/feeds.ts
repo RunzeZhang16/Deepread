@@ -12,11 +12,11 @@ export interface Feed {
   weight: number;
   enabled: boolean;
   type?: FeedType;
-  /** 只取标题的源（列表页媒体） */
-  briefOnly?: boolean;
+  /** 源级标题黑名单，竖线分隔（如“营销|大奖”） */
+  blockWords?: string;
 }
 
-export const CATEGORIES = ['科技', '经济', '科学', '游戏', '开发', '人文', '艺术', '历史', '法律', '社会'] as const;
+export const CATEGORIES = ['科技', '经济', '科学', '游戏', '开发', '人文', '艺术', '历史', '地理', '法律', '社会'] as const;
 
 interface SourceRow {
   id: string;
@@ -26,7 +26,7 @@ interface SourceRow {
   weight: number;
   enabled: number;
   type: string | null;
-  brief_only: number;
+  block_words: string | null;
 }
 
 function toFeed(r: SourceRow): Feed {
@@ -38,7 +38,7 @@ function toFeed(r: SourceRow): Feed {
     weight: r.weight ?? 55,
     enabled: !!r.enabled,
     type: (r.type as FeedType) ?? 'rss',
-    briefOnly: r.brief_only ? true : undefined,
+    blockWords: r.block_words ?? undefined,
   };
 }
 
@@ -88,12 +88,13 @@ export async function addFeed(input: {
     weight: 55,
     enabled: true,
     type: probe.type ?? 'rss',
+    blockWords: '',
   };
 
   db.prepare(
-    `INSERT INTO sources (id, name, url, category, weight, enabled, type, brief_only)
-     VALUES (?, ?, ?, ?, ?, 1, ?, 0)`
-  ).run(feed.id, feed.name, feed.url, feed.category, feed.weight, feed.type ?? 'rss');
+    `INSERT INTO sources (id, name, url, category, weight, enabled, type, block_words)
+     VALUES (?, ?, ?, ?, ?, 1, ?, ?)`
+  ).run(feed.id, feed.name, feed.url, feed.category, feed.weight, feed.type ?? 'rss', feed.blockWords ?? null);
 
   return { ok: true, feed, probe };
 }

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { Candidate, RecallData } from '@/lib/recall';
 import type { Feed } from '@/lib/feeds';
 
-const CATEGORIES = ['科技', '经济', '科学', '游戏', '开发', '人文', '艺术', '历史', '法律', '社会'];
+const CATEGORIES = ['科技', '经济', '科学', '游戏', '开发', '人文', '艺术', '历史', '地理', '法律', '社会'];
 
 type Filter = 'new' | 'all' | 'high' | 'promoted' | 'discarded';
 

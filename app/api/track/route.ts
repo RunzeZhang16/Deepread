@@ -10,7 +10,6 @@ const ALLOWED = new Set([
   'question_click',
   'next_click',
   'article_click',
-  'brief_click',
   'subscribe_view',
   'subscribe_submit',
   'subscribe_click',

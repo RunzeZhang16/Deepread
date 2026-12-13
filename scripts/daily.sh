@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 每天自动跑：召回 → 打分 → 速览
+# 每天自动跑：召回 → 打分
 # 服务器 crontab：30 6 * * * /opt/deepread/scripts/daily.sh >> /var/log/deepread.log 2>&1
 set -euo pipefail
 
@@ -13,8 +13,5 @@ npm run recall
 
 echo "--- 精排 ---"
 npm run rank
-
-echo "--- 速览 ---"
-npm run briefs -- 5
 
 echo "=== $(date '+%F %T') 完成 ==="

@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, message: '这是演示站，不能添加新文章' }, { status: 403 });
   }
 
-  let body: { url?: string; titleOnly?: boolean };
+  let body: { url?: string };
   try {
     body = await req.json();
   } catch {
@@ -24,7 +24,7 @@ export async function POST(req: Request) {
   const url = (body.url ?? '').trim();
   if (!url) return NextResponse.json({ ok: false, message: '缺少 url' }, { status: 400 });
 
-  const result = await addArticle(url, { titleOnly: Boolean(body.titleOnly) });
+  const result = await addArticle(url);
   if (!result.ok) {
     return NextResponse.json(
       { ok: false, reason: result.reason, message: result.message },

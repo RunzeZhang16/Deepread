@@ -12,7 +12,7 @@ const db = getDb();
 const rows = db
   .prepare(
     `SELECT id, url, title FROM articles
-     WHERE edition = ? AND title_only = 0 AND (answers IS NULL OR answers = '' OR hook IS NULL)`
+     WHERE edition = ? AND (answers IS NULL OR answers = '' OR hook IS NULL)`
   )
   .all(today);
 
@@ -49,6 +49,6 @@ for (const r of rows) {
 }
 
 const left = db
-  .prepare(`SELECT COUNT(*) n FROM articles WHERE edition = ? AND title_only = 0 AND (answers IS NULL OR hook IS NULL)`)
+  .prepare(`SELECT COUNT(*) n FROM articles WHERE edition = ? AND (answers IS NULL OR hook IS NULL)`)
   .get(today).n;
 console.log(`\n完成，剩余未补 ${left} 篇\n`);

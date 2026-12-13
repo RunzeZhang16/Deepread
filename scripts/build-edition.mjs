@@ -28,7 +28,7 @@ function idFor(url) {
 
 // 先清掉今天已有的正文（可重复执行，每次都是全新一期）
 const oldRows = db
-  .prepare("SELECT id, url FROM articles WHERE edition = ? AND title_only = 0")
+  .prepare('SELECT id, url FROM articles WHERE edition = ?')
   .all(today);
 if (oldRows.length) {
   const reset = db.prepare("UPDATE candidates SET status = 'new' WHERE url = ?");
@@ -43,11 +43,6 @@ if (oldRows.length) {
   console.log(`清理今日已有 ${oldRows.length} 篇，重新出刊`);
 }
 
-// 只从「非速览源」里选
-const briefSourceIds = new Set(
-  db.prepare('SELECT id FROM sources WHERE brief_only = 1').all().map((r) => r.id)
-);
-
 const pool = db
   .prepare(
     `SELECT *, (score * (1 - MIN(6, CAST(julianday('now') - julianday(fetched_at) AS INTEGER)) * ?)) AS adj
@@ -57,7 +52,6 @@ const pool = db
      ORDER BY adj DESC`
   )
   .all(FRESH_DECAY, MIN_SCORE, `-${WINDOW_DAYS} day`)
-  .filter((c) => !briefSourceIds.has(c.source_id))
   .filter((c) => !isNonArticleUrl(c.url));
 
 // 已在文章库里的跳过
@@ -84,9 +78,9 @@ console.log(`\n今日出刊（${today}）：候选 ${pool.length} 条，选出 $
 
 const ins = db.prepare(`
   INSERT INTO articles (id, url, title, account, site, status, word_count, excerpt, summary, questions, answers, hook,
-                        published_at, fetched_at, category, title_only, score, note, error, enrich_error, edition)
+                        published_at, fetched_at, category, score, note, error, enrich_error, edition)
   VALUES (@id, @url, @title, @account, @site, @status, @wordCount, @excerpt, @summary, @questions, @answers, @hook,
-          @publishedAt, @fetchedAt, @category, 0, @score, NULL, NULL, @enrichError, @edition)
+          @publishedAt, @fetchedAt, @category, @score, NULL, NULL, @enrichError, @edition)
   ON CONFLICT(url) DO UPDATE SET
     title=excluded.title, account=excluded.account, summary=excluded.summary,
     questions=excluded.questions, word_count=excluded.word_count, score=excluded.score,
@@ -161,15 +155,13 @@ for (let idx = 0; idx < list.length; idx++) {
   }
 }
 
-// 把今天的速览也归到同一期
-db.prepare("UPDATE articles SET edition = ? WHERE title_only = 1 AND edition IS NULL").run(today);
 
 const total = db.prepare('SELECT COUNT(*) n FROM articles WHERE edition = ?').get(today).n;
 // 生成这期的主题（网页/公众号/邮件共用同一份顺序）
 try {
   const coverId = refreshCover(db, today);
   const rows = db
-    .prepare("SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ? AND title_only = 0")
+    .prepare("SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ?")
     .all(today);
 
   if (rows.length) {

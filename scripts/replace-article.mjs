@@ -40,7 +40,6 @@ if (noBackfill) {
   process.exit(0);
 }
 
-const briefIds = new Set(db.prepare('SELECT id FROM sources WHERE brief_only = 1').all().map((r) => r.id));
 const used = new Set(db.prepare('SELECT url FROM articles').all().map((r) => r.url));
 
 const pool = db
@@ -50,7 +49,6 @@ const pool = db
      ORDER BY score DESC`
   )
   .all()
-  .filter((c) => !briefIds.has(c.source_id))
   .filter((c) => !used.has(c.url))
   .filter((c) => !isNonArticleUrl(c.url));
 
@@ -76,8 +74,8 @@ for (const c of pool.slice(0, 12)) {
     const id = crypto.createHash('sha1').update(String(c.url)).digest('hex').slice(0, 12);
     db.prepare(
       `INSERT INTO articles (id, url, title, account, site, status, word_count, excerpt, summary, questions, answers, hook,
-                            published_at, fetched_at, category, title_only, score, note, error, enrich_error, edition)
-       VALUES (?, ?, ?, ?, ?, 'full', ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, NULL, NULL, NULL, ?)`
+                            published_at, fetched_at, category, score, note, error, enrich_error, edition)
+       VALUES (?, ?, ?, ?, ?, 'full', ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, NULL, ?)`
     ).run(
       id,
       c.url,
@@ -113,7 +111,7 @@ if (!added) {
 // 重新生成主题顺序
 const coverId = refreshCover(db, edition);
 const rows = db
-  .prepare("SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ? AND title_only = 0")
+  .prepare("SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ?")
   .all(edition);
 const cover = rows.find((r) => r.id === coverId) ?? null;
 const plan = await buildThemePlan(db, edition, rows, cover);

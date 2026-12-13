@@ -51,6 +51,13 @@ sudo bash ops/deploy.sh     # git pull → 构建 → 切换 compose
 ```
 
 docker compose 同时起应用和 nginx；公网只走 80/443，应用不映射端口。
+
+源有增删改时，部署后同步一次数据库（`--prune` 会删掉 feeds.json 里已经没有的源、清掉没有正文的文章）：
+
+```bash
+docker exec deepread npm run migrate -- --prune
+```
+
 数据库备份：`sudo bash ops/backup.sh`（每周五出刊后自动执行，保留 8 份）。
 
 ## 目录

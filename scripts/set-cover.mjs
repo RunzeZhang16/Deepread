@@ -11,7 +11,7 @@ const edition = db
 
 const coverId = refreshCover(db, edition);
 const rows = db
-  .prepare('SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ? AND title_only = 0')
+  .prepare('SELECT id, title, hook, summary, word_count, score FROM articles WHERE edition = ?')
   .all(edition);
 const cover = rows.find((r) => r.id === coverId) ?? null;
 

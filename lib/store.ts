@@ -8,7 +8,7 @@ import { readThemePlan } from './theme.mjs';
 
 export type Status = 'full' | 'meta_only' | 'failed';
 
-export const CATEGORIES = ['科技', '历史', '经济', '文艺', '其他'] as const;
+export const CATEGORIES = ['科技', '历史', '经济', '文艺', '地理', '其他'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 export interface Article {
@@ -28,8 +28,6 @@ export interface Article {
 
   /** 精排分数，从召回池收录时带过来 */
   score?: number;
-  /** 只收标题：不生成摘要和问题 */
-  titleOnly?: boolean;
   summary?: string;
   questions?: string[];
   answers?: { q: string; a: string; next: string }[];
@@ -73,7 +71,6 @@ interface ArticleRow {
   published_at: string | null;
   fetched_at: string | null;
   category: string | null;
-  title_only: number;
   score: number | null;
   note: string | null;
   error: string | null;
@@ -96,7 +93,6 @@ function toArticle(row: ArticleRow): Article {
     note: row.note ?? undefined,
     error: row.error ?? undefined,
     score: row.score ?? undefined,
-    titleOnly: row.title_only ? true : undefined,
     summary: row.summary ?? undefined,
     questions: parseQuestions(row.questions),
     answers: parseAnswers(row.answers),
@@ -109,7 +105,6 @@ function toArticle(row: ArticleRow): Article {
 export interface EditionInfo {
   edition: string;
   count: number;
-  picks: number;
 }
 
 /** 往期：只列早于当前这期的（当前这期算"今天"，不算往期） */
@@ -117,11 +112,11 @@ export function listEditions(): EditionInfo[] {
   const db = getDb();
   const rows = db
     .prepare(
-      `SELECT edition, COUNT(*) count,
-              SUM(CASE WHEN title_only = 0 THEN 1 ELSE 0 END) picks
+      `SELECT edition, COUNT(*) count
        FROM articles
        WHERE edition IS NOT NULL
          AND edition != '0000-00-00'
+         AND status = 'full'
          AND edition < (SELECT MAX(edition) FROM articles WHERE edition != '0000-00-00')
        GROUP BY edition
        ORDER BY edition DESC`
@@ -134,7 +129,7 @@ export function listEditions(): EditionInfo[] {
 export function listArticlesByEdition(edition: string): Article[] {
   const db = getDb();
   const rows = db
-    .prepare('SELECT * FROM articles WHERE edition = ? ORDER BY title_only ASC, score DESC NULLS LAST, id ASC')
+    .prepare("SELECT * FROM articles WHERE edition = ? AND status = 'full' ORDER BY score DESC NULLS LAST, id ASC")
     .all(edition) as ArticleRow[];
   return rows.map(toArticle);
 }
@@ -147,10 +142,10 @@ export function listArticles(): Article[] {
     .get() as { e: string | null };
   const edition = latest?.e ?? '';
   const rows = db
-    .prepare('SELECT * FROM articles WHERE edition = ? ORDER BY score DESC NULLS LAST, id ASC')
+    .prepare("SELECT * FROM articles WHERE edition = ? AND status = 'full' ORDER BY score DESC NULLS LAST, id ASC")
     .all(edition) as ArticleRow[];
 
-  // 顺序：专题永远第一，其余按主题贴合度；速览自然排在最后
+  // 顺序：专题永远第一，其余按主题贴合度
   const plan = readThemePlan(db, edition) as { order: string[] } | null;
   const list = rows.map(toArticle);
   const rank = new Map((plan?.order ?? []).map((id, i) => [id, i]));
@@ -173,12 +168,12 @@ function insertArticle(rec: Article) {
   getDb()
     .prepare(
       `INSERT INTO articles (id, url, title, account, site, status, word_count, excerpt, summary, questions,
-                             published_at, fetched_at, category, title_only, score, note, error, enrich_error)
+                             published_at, fetched_at, category, score, note, error, enrich_error, edition, answers, hook)
        VALUES (@id, @url, @title, @account, @site, @status, @wordCount, @excerpt, @summary, @questions,
-               @publishedAt, @fetchedAt, @category, @titleOnly, @score, @note, @error, @enrichError, @edition, @answers, @hook)
+               @publishedAt, @fetchedAt, @category, @score, @note, @error, @enrichError, @edition, @answers, @hook)
        ON CONFLICT(url) DO UPDATE SET
          title=excluded.title, account=excluded.account, summary=excluded.summary,
-         questions=excluded.questions, word_count=excluded.word_count, title_only=excluded.title_only,
+         questions=excluded.questions, word_count=excluded.word_count,
          score=excluded.score, status=excluded.status, enrich_error=excluded.enrich_error`
     )
     .run({
@@ -197,7 +192,6 @@ function insertArticle(rec: Article) {
       publishedAt: rec.publishedAt ?? null,
       fetchedAt: rec.fetchedAt ?? new Date().toISOString(),
       category: rec.category ?? null,
-      titleOnly: rec.titleOnly ? 1 : 0,
       score: typeof rec.score === 'number' ? rec.score : null,
       note: rec.note ?? null,
       error: rec.error ?? null,
@@ -209,7 +203,7 @@ function insertArticle(rec: Article) {
 /** 抓正文 → 生成导读 → 落库（正文丢弃） */
 async function buildRecord(
   url: string,
-  opts: { titleOnly?: boolean; account?: string; score?: number } = {}
+  opts: { account?: string; score?: number } = {}
 ): Promise<{ record: Partial<Article> & { title: string; url: string; status: Status; fetchedAt: string }; error?: string }> {
   const fetched = (await fetchArticle(url)) as Record<string, unknown> & {
     body?: string;
@@ -237,7 +231,6 @@ async function buildRecord(
 
   if (fetched.status !== 'full') return { record };
 
-  if (opts.titleOnly) return { record: { ...record, titleOnly: true } };
 
   if (!hasLLM()) return { record: { ...record, enrichError: '没有配置 DEEPSEEK_API_KEY' } };
 
@@ -271,7 +264,7 @@ export interface AddResult {
 
 export async function addArticle(
   rawUrl: string,
-  opts: { titleOnly?: boolean; account?: string; score?: number } = {}
+  opts: { account?: string; score?: number } = {}
 ): Promise<AddResult> {
   const url = rawUrl.trim();
   let parsed: URL;
@@ -298,6 +291,11 @@ export async function addArticle(
       reason: 'fetch_failed',
       message: e instanceof Error ? `抓取失败：${e.message}` : '抓取失败',
     };
+  }
+
+  // 抓不到正文就不收录：没有正文的文章，既写不了导读，也没法让人读
+  if (built.record.status !== 'full') {
+    return { ok: false, reason: 'fetch_failed', message: '抓不到正文，先不收录' };
   }
 
   const rec = { ...built.record, id: idFor(url), category: null, edition: todayEdition() } as Article;
@@ -335,7 +333,7 @@ export async function enrichArticle(
 
   getDb()
     .prepare(
-      `UPDATE articles SET summary = ?, questions = ?, answers = ?, hook = ?, title_only = 0, enrich_error = NULL WHERE id = ?`
+      `UPDATE articles SET summary = ?, questions = ?, answers = ?, hook = ?, enrich_error = NULL WHERE id = ?`
     )
     .run(
       result.brief.summary,

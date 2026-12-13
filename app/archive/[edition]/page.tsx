@@ -12,8 +12,7 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
   const all = listArticlesByEdition(edition);
   if (all.length === 0) notFound();
 
-  const picks = all.filter((a) => !a.titleOnly && a.status !== 'meta_only');
-  const briefs = all.filter((a) => a.titleOnly || a.status === 'meta_only');
+  const picks = all;
   const [y, m, d] = edition.split('-');
 
   return (
@@ -55,21 +54,6 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
         ))}
       </div>
 
-      {briefs.length > 0 && (
-        <section className="briefs">
-          <h2>速览</h2>
-          <ul>
-            {briefs.map((b) => (
-              <li key={b.id}>
-                <a href={b.url} target="_blank" rel="noreferrer noopener">
-                  {b.title}
-                </a>
-                <span>{b.account}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
 
     </main>
   );

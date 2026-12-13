@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS sources (
   weight      INTEGER DEFAULT 55,
   enabled     INTEGER DEFAULT 1,
   type        TEXT DEFAULT 'rss',      -- rss | html
-  brief_only  INTEGER DEFAULT 0,
+  block_words TEXT,                    -- 源级标题黑名单，竖线分隔
   created_at  TEXT DEFAULT (datetime('now'))
 );
 
@@ -47,7 +47,6 @@ CREATE TABLE IF NOT EXISTS articles (
   published_at  TEXT,
   fetched_at    TEXT,
   category      TEXT,
-  title_only    INTEGER DEFAULT 0,
   score         INTEGER,
   note          TEXT,
   error         TEXT,

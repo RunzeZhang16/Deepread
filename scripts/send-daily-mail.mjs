@@ -39,7 +39,7 @@ const issueNo =
 let picks = db
   .prepare(
     `SELECT id, title, account, is_cover FROM articles
-     WHERE edition = ? AND title_only = 0 ORDER BY score DESC NULLS LAST, id ASC`
+     WHERE edition = ? ORDER BY score DESC NULLS LAST, id ASC`
   )
   .all(edition);
 
@@ -47,7 +47,7 @@ let picks = db
 let plan = readThemePlan(db, edition);
 if (!plan) {
   const rows = db
-    .prepare('SELECT id, title, hook FROM articles WHERE edition = ? AND title_only = 0')
+    .prepare('SELECT id, title, hook FROM articles WHERE edition = ?')
     .all(edition);
   plan = await buildThemePlan(db, edition, rows);
   saveThemePlan(db, edition, plan);
