@@ -4,10 +4,12 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { getSaved, removeSaved, SAVED_TTL, type SavedItem } from '@/lib/local';
 import { track } from '@/lib/track';
+import { useScrollMemory } from '@/lib/scroll-memory';
 
 export default function SavedPage() {
   const [items, setItems] = useState<SavedItem[]>([]);
   const [ready, setReady] = useState(false);
+  useScrollMemory(ready);
 
   useEffect(() => {
     setItems(getSaved());

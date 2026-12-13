@@ -8,6 +8,7 @@ import { track } from '@/lib/track';
 import { getRead, getSaved, markRead, toggleSaved } from '@/lib/local';
 import SubscribeForm from '@/components/SubscribeForm';
 import AiLabel from '@/components/AiLabel';
+import { useScrollMemory } from '@/lib/scroll-memory';
 
 type Hint = { kind: 'ok' | 'err' | 'info'; text: string } | null;
 type Ask = { article: Article; question: string } | null;
@@ -66,6 +67,9 @@ export default function Home() {
   }
 
   const picks = articles;
+
+  // 从文章页切回来时，回到刚才读到的那一篇，而不是被顶到页首
+  useScrollMemory(picks.length > 0);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
