@@ -2,11 +2,15 @@ import type { Metadata } from 'next';
 import { cache } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import EditionQuestions from '@/components/EditionQuestions';
+import SubscribeForm from '@/components/SubscribeForm';
 import { getDb } from '@/lib/db';
+import { LIVE_CHAT } from '@/lib/flags';
 import {
   issueDescription,
   issueTitle,
   pageMetadata,
+  themeTitleOf,
   type IssueThemePlan,
 } from '@/lib/seo';
 import { issueNumberOf, listArticlesByEdition } from '@/lib/store';
@@ -45,18 +49,25 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
   const { edition } = await params;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(edition)) notFound();
 
-  const { articles: all } = loadEdition(edition);
+  const { articles: all, plan, issueNo } = loadEdition(edition);
   if (all.length === 0) notFound();
 
   const picks = all;
-  const [y, m, d] = edition.split('-');
+  const [, m, d] = edition.split('-');
+  const themeTitle = themeTitleOf(plan);
+  const themeSentence = plan?.theme?.trim() ?? '';
+  const themeDeck = themeSentence && themeSentence !== themeTitle ? themeSentence : '';
+  const intro = plan?.intro?.trim() ?? '';
 
   return (
     <main className="wrap">
       <header className="masthead">
         <div className="brand">
-          <h1>{Number(m)} 月 {Number(d)} 日</h1>
-          <span className="brand-sub">{y}</span>
+          <h1>Deepread</h1>
+          <span className="brand-sub">
+            {issueNo > 0 ? `第 ${issueNo} 期 · ` : ''}
+            {Number(m)} 月 {Number(d)} 日
+          </span>
         </div>
         <p className="dateline">
           <Link href="/archive" className="nav-link">
@@ -67,6 +78,20 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
       <div className="rule" aria-hidden="true">
         <span className="rule-dot" />
       </div>
+
+      {themeTitle && (
+        <header className="issue-heading">
+          <h2>{themeTitle}</h2>
+          {themeDeck && <p className="issue-theme">{themeDeck}</p>}
+        </header>
+      )}
+
+      {(themeTitle || intro) && (
+        <div className="issue-intro">
+          {intro && <p>{intro}</p>}
+          <AiLabel variant="intro" />
+        </div>
+      )}
 
       <div className="picks">
         {picks.map((a) => (
@@ -82,6 +107,7 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
                 <AiLabel variant="summary" />
               </>
             )}
+            <EditionQuestions article={a} liveChat={LIVE_CHAT} />
             <p className="pick-meta">
               {a.account && <span>{a.account}</span>}
               {a.wordCount > 0 && <span>{a.wordCount} 字</span>}
@@ -90,7 +116,9 @@ export default async function EditionPage({ params }: { params: Promise<{ editio
         ))}
       </div>
 
-
+      <div id="subscribe">
+        <SubscribeForm variant="compact" source="issue_footer" />
+      </div>
     </main>
   );
 }

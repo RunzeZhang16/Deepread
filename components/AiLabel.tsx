@@ -8,11 +8,12 @@
  * 邮件正文时，同一组属性可以复用成文件元数据。
  */
 
-type Variant = 'summary' | 'chat';
+type Variant = 'summary' | 'chat' | 'intro';
 
 const TEXT: Record<Variant, string> = {
   summary: '本摘要由 AI 生成，仅供参考',
   chat: '以上回答由 AI 生成，仅供参考',
+  intro: '本期主题与按语由 AI 生成，仅供参考',
 };
 
 export default function AiLabel({

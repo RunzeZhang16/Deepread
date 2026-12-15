@@ -1,12 +1,9 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import HomeClient from '@/components/HomeClient';
-import { getDb } from '@/lib/db';
 import { LIVE_CHAT, READONLY } from '@/lib/flags';
-import { issueDescription, issueTitle, pageMetadata } from '@/lib/seo';
-import type { IssueThemePlan } from '@/lib/seo';
-import { issueNumberOf, latestEdition, listArticles } from '@/lib/store';
-import { readThemePlan } from '@/lib/theme.mjs';
+import { pageMetadata } from '@/lib/seo';
+import { latestEdition, listArticles } from '@/lib/store';
 
 /**
  * 首页必须按请求渲染：内容来自 SQLite，不能沿用构建时生成的静态壳。
@@ -18,15 +15,7 @@ export const dynamic = 'force-dynamic';
 const loadHome = cache(() => {
   const articles = listArticles();
   const edition = latestEdition();
-  const plan = edition
-    ? (readThemePlan(getDb(), edition) as IssueThemePlan | null)
-    : null;
-  return {
-    articles,
-    edition,
-    issueNo: edition ? issueNumberOf(edition) : 0,
-    plan,
-  };
+  return { articles, edition };
 });
 
 /** 首页日期按北京时间，在服务端算好再传给客户端，避免 hydration 不一致 */
@@ -42,12 +31,12 @@ function todayLabel(): string {
 }
 
 export function generateMetadata(): Metadata {
-  const issue = loadHome();
+  const { edition } = loadHome();
   return pageMetadata({
-    title: issueTitle(issue),
-    description: issueDescription(issue),
+    title: 'Deepread · 每周五晚 7 点，8 篇值得读的长文',
+    description: 'Deepread 每周五晚 7 点更新，精选 8 篇值得读的长文，每篇配一段摘要和两个问题。',
     path: '/',
-    edition: issue.edition,
+    edition,
   });
 }
 

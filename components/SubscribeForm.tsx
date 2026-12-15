@@ -50,7 +50,7 @@ export default function SubscribeForm({ variant = 'card', source = 'home' }: { v
     <section className={variant === 'card' ? 'sub-card' : 'sub-compact'}>
       {variant === 'card' && (
         <>
-          <h2>每周五晚 7 点，8 篇文章发到你邮箱</h2>
+          <h2>每周五晚 7 点，8 篇长文发到你邮箱</h2>
           <p className="sub-sub">不用记网址，也不用打开公众号。只发这个，随时退订。</p>
         </>
       )}

@@ -105,7 +105,7 @@ export default function Home({ initialArticles, readonly, liveChat, todayLabel }
         <header className="masthead">
           <div className="brand">
             <h1>Deepread</h1>
-            <span className="brand-sub">精选优质媒体文章 · 个人博客</span>
+            <span className="brand-sub">每周五晚 7 点 · 8 篇值得读的长文</span>
           </div>
           <p className="dateline">
             <Link href="/archive" className="nav-link">
@@ -126,6 +126,10 @@ export default function Home({ initialArticles, readonly, liveChat, todayLabel }
         <div className="rule" aria-hidden="true">
           <span className="rule-dot" />
         </div>
+
+        <p className="home-intro">
+          从近期文章里挑出最值得慢慢读的，每篇配一段摘要和两个问题。点开问题，可以看到回答。
+        </p>
 
         {!readonly && (
           <div className="edition-tools">
