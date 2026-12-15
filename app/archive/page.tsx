@@ -1,7 +1,22 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { listEditions } from '@/lib/store';
+import { pageMetadata } from '@/lib/seo';
+import { latestEdition, listEditions } from '@/lib/store';
 
 export const dynamic = 'force-dynamic';
+
+export function generateMetadata(): Metadata {
+  const editions = listEditions();
+  return pageMetadata({
+    title: 'Deepread · 往期',
+    description:
+      editions.length > 0
+        ? `Deepread 往期目录，已收录 ${editions.length} 期往期。每周五晚 7 点更新，每期 8 篇值得读的长文。`
+        : 'Deepread 往期目录。每周五晚 7 点更新，每期 8 篇值得读的长文。',
+    path: '/archive',
+    edition: latestEdition(),
+  });
+}
 
 function fmt(date: string) {
   const [y, m, d] = date.split('-');

@@ -22,7 +22,8 @@
     "backup": "node scripts/backup-db.mjs",
     "replace-article": "NODE_EXTRA_CA_CERTS=${NODE_EXTRA_CA_CERTS:-/etc/ssl/cert.pem} node --env-file-if-exists=.env.local scripts/replace-article.mjs",
     "set-cover": "NODE_EXTRA_CA_CERTS=${NODE_EXTRA_CA_CERTS:-/etc/ssl/cert.pem} node --env-file-if-exists=.env.local scripts/set-cover.mjs",
-    "cover": "node scripts/make-cover.mjs"
+    "cover": "node scripts/make-cover.mjs",
+    "og-default": "node scripts/make-og-default.mjs"
   },
   "dependencies": {
     "@mozilla/readability": "^0.6.0",

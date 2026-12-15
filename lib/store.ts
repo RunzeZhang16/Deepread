@@ -107,6 +107,39 @@ export interface EditionInfo {
   count: number;
 }
 
+/**
+ * 最新一期（首页展示的那期）。
+ *
+ * 历史文章统一标成 '0000-00-00'，不能当日期解析，也不能拿来生成标题。
+ */
+export function latestEdition(): string | null {
+  const row = getDb()
+    .prepare(
+      `SELECT MAX(edition) AS edition
+       FROM articles
+       WHERE edition IS NOT NULL AND edition != '0000-00-00'`
+    )
+    .get() as { edition: string | null } | undefined;
+  return row?.edition ?? null;
+}
+
+/**
+ * 期号：只从正式第一期开始算，和发信、封面保持同一口径。
+ * 早于正式第一期的测试期返回 0。
+ */
+export function issueNumberOf(edition: string): number {
+  const start = process.env.ISSUE_START_EDITION || '2026-11-20';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(edition) || edition < start) return 0;
+  const row = getDb()
+    .prepare(
+      `SELECT COUNT(DISTINCT edition) AS n
+       FROM articles
+       WHERE edition >= ? AND edition <= ? AND edition != '0000-00-00'`
+    )
+    .get(start, edition) as { n: number };
+  return row.n;
+}
+
 /** 往期：只列早于当前这期的（当前这期算"今天"，不算往期） */
 export function listEditions(): EditionInfo[] {
   const db = getDb();
@@ -123,6 +156,22 @@ export function listEditions(): EditionInfo[] {
     )
     .all() as EditionInfo[];
   return rows;
+}
+
+/** 所有已出过的期（包含首页正在展示的这一期），站点地图用 */
+export function listAllEditions(): EditionInfo[] {
+  const db = getDb();
+  return db
+    .prepare(
+      `SELECT edition, COUNT(*) count
+       FROM articles
+       WHERE edition IS NOT NULL
+         AND edition != '0000-00-00'
+         AND status = 'full'
+       GROUP BY edition
+       ORDER BY edition DESC`
+    )
+    .all() as EditionInfo[];
 }
 
 /** 某一期的全部内容 */
